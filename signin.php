@@ -2,32 +2,34 @@
 require_once 'config/db.php';
 require_once 'includes/auth.php';
 
-if (is_logged_in()) { redirect_to_dashboard(); }
+if (is_logged_in()) {
+  redirect_to_dashboard();
+}
 
 $page_title = 'Sign in';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
+  $email = trim($_POST['email'] ?? '');
+  $password = $_POST['password'] ?? '';
 
-    $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
-    $stmt->bind_param('s', $email);
-    $stmt->execute();
-    $user = $stmt->get_result()->fetch_assoc();
+  $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+  $stmt->bind_param('s', $email);
+  $stmt->execute();
+  $user = $stmt->get_result()->fetch_assoc();
 
-    if ($user && password_verify($password, $user['password'])) {
-        if ($user['status'] !== 'active') {
-            $error = 'Your account has been deactivated. Please contact support.';
-        } else {
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['name'] = $user['name'];
-            $_SESSION['role'] = $user['role'];
-            redirect_to_dashboard();
-        }
+  if ($user && password_verify($password, $user['password'])) {
+    if ($user['status'] !== 'active') {
+      $error = 'Your account has been deactivated. Please contact support.';
     } else {
-        $error = 'Invalid email or password.';
+      $_SESSION['user_id'] = $user['id'];
+      $_SESSION['name'] = $user['name'];
+      $_SESSION['role'] = $user['role'];
+      redirect_to_dashboard();
     }
+  } else {
+    $error = 'Invalid email or password.';
+  }
 }
 
 include 'includes/header.php';
@@ -50,6 +52,10 @@ include 'includes/header.php';
       <div class="form-group">
         <label for="password">Password</label>
         <input class="form-control" type="password" id="password" name="password" required>
+        <div style="text-align:right;margin-top:6px;">
+          <a href="forgot_password.php" style="font-size:.85rem;color:var(--pulse);font-weight:600;">Forgot
+            password?</a>
+        </div>
       </div>
       <button type="submit" class="btn btn-primary btn-block">Sign in</button>
     </form>
